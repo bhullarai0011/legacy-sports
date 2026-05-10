@@ -1,0 +1,256 @@
+/* ======================================
+   LEGACY SPORTS — Global Stylesheet
+   ====================================== */
+
+:root {
+  --ls-primary:   #1a1a2e;
+  --ls-accent:    #e94560;
+  --ls-gold:      #f5a623;
+  --ls-green:     #16c79a;
+  --ls-blue:      #4361ee;
+  --ls-dark:      #0f0f1a;
+  --ls-card-bg:   #ffffff;
+  --ls-radius:    14px;
+  --ls-shadow:    0 4px 24px rgba(0,0,0,.10);
+}
+
+/* ── Base ── */
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #f4f6fb;
+  color: #222;
+  margin: 0;
+}
+
+h1, h2, h3, h4, h5, .ls-title, .ls-brand {
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: .5px;
+}
+
+/* ── Navbar ── */
+.ls-navbar {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+  box-shadow: 0 2px 16px rgba(0,0,0,.3);
+  padding: 0.6rem 1.5rem;
+}
+
+.ls-brand {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #fff !important;
+}
+
+.navbar-nav .nav-link {
+  color: rgba(255,255,255,.8) !important;
+  font-weight: 500;
+  transition: color .2s;
+}
+.navbar-nav .nav-link:hover { color: #f5a623 !important; }
+
+/* ── Footer ── */
+.ls-footer {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+  padding: 1.5rem 0 1rem;
+  color: #fff;
+}
+
+/* ── Password Gate ── */
+.gate-bg {
+  background:
+    linear-gradient(rgba(15,15,30,.7), rgba(15,15,30,.85)),
+    url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1600&q=80') center/cover no-repeat fixed;
+  min-height: 100vh;
+}
+.gate-overlay {
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.5) 100%);
+  pointer-events: none;
+}
+.gate-card {
+  background: rgba(255,255,255,.97);
+  border-radius: var(--ls-radius);
+  border: none;
+}
+
+/* ── Home Hero ── */
+.home-hero {
+  min-height: calc(100vh - 62px);
+  background:
+    linear-gradient(rgba(10,10,25,.65), rgba(10,10,25,.75)),
+    url('https://images.unsplash.com/photo-1517649763962-0c623066013b?w=1800&q=80') center/cover no-repeat fixed;
+  position: relative;
+}
+.home-overlay {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(67,97,238,.15), transparent 70%);
+  pointer-events: none;
+}
+
+.btn-home {
+  padding: .7rem 1.8rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: .95rem;
+  transition: all .25s;
+  backdrop-filter: blur(6px);
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.5);
+}
+.btn-home:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+
+.sport-pill {
+  background: rgba(255,255,255,.12);
+  color: rgba(255,255,255,.85);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50px;
+  padding: .35rem 1rem;
+  font-size: .82rem;
+  font-weight: 500;
+  backdrop-filter: blur(4px);
+}
+
+/* ── Auth Pages ── */
+.auth-bg {
+  background:
+    linear-gradient(rgba(26,26,46,.78), rgba(26,26,46,.88)),
+    url('https://images.unsplash.com/photo-1547941126-3d5322b218b0?w=1600&q=80') center/cover no-repeat fixed;
+  min-height: calc(100vh - 62px);
+  position: relative;
+}
+.auth-overlay {
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(67,97,238,.18), transparent 60%);
+  pointer-events: none;
+}
+.auth-card {
+  background: #fff;
+  border-radius: var(--ls-radius);
+  width: 100%;
+  max-width: 420px;
+  border: none;
+}
+.min-vh-85 { min-height: 85vh; }
+
+/* ── Card Headers ── */
+.ls-card-header {
+  background: linear-gradient(135deg, #1a1a2e, #4361ee);
+  border-radius: var(--ls-radius) var(--ls-radius) 0 0;
+}
+.ls-card-header-green {
+  background: linear-gradient(135deg, #0d3b2e, #16c79a);
+  border-radius: var(--ls-radius) var(--ls-radius) 0 0;
+}
+
+/* ── Panel Header ── */
+.ls-panel-header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+  color: white;
+  padding: 1.2rem 1.5rem;
+  border-radius: var(--ls-radius);
+  box-shadow: var(--ls-shadow);
+}
+.ls-panel-header h2, .ls-panel-header p { color: white !important; }
+.ls-panel-header .text-muted { color: rgba(255,255,255,.65) !important; }
+
+/* ── Stats Cards ── */
+.stat-card {
+  border-radius: var(--ls-radius);
+  padding: 1.2rem 1rem;
+  text-align: center;
+  box-shadow: var(--ls-shadow);
+  transition: transform .2s;
+}
+.stat-card:hover { transform: translateY(-4px); }
+.stat-icon { font-size: 2rem; opacity: .85; margin-bottom: .3rem; }
+.stat-num  { font-size: 2rem; font-weight: 700; font-family: 'Rajdhani', sans-serif; line-height: 1; }
+.stat-label{ font-size: .78rem; opacity: .85; text-transform: uppercase; letter-spacing: .5px; margin-top: .25rem; }
+
+/* ── Tables ── */
+.ls-thead th {
+  background: #1a1a2e;
+  color: #fff;
+  font-weight: 600;
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border: none;
+  padding: .85rem 1rem;
+}
+.table-hover tbody tr:hover { background: #f0f4ff; }
+.table td { padding: .75rem 1rem; vertical-align: middle; }
+
+/* ── Buttons ── */
+.btn-xs {
+  padding: .22rem .55rem;
+  font-size: .75rem;
+  border-radius: 6px;
+}
+
+/* ── Notifications ── */
+.notif-item { transition: background .2s; }
+.notif-item:hover { background: #f8f9ff; }
+.notif-unread { background: #fffbea; border-left: 3px solid var(--ls-gold); }
+
+/* ── AI Tips ── */
+.ai-tip {
+  background: linear-gradient(135deg, #f0f4ff, #e8f5e9);
+  border-radius: 10px;
+  padding: .85rem 1rem;
+  border-left: 4px solid var(--ls-green);
+}
+.ai-tip-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: .1rem; }
+
+/* ── Tabs ── */
+.nav-tabs .nav-link {
+  color: #555;
+  border-radius: 10px 10px 0 0;
+  border: none;
+  padding: .55rem 1.2rem;
+  transition: all .2s;
+}
+.nav-tabs .nav-link.active {
+  background: #1a1a2e;
+  color: #fff !important;
+  border: none;
+}
+.nav-tabs .nav-link:hover:not(.active) { background: #f0f4ff; color: #1a1a2e; }
+
+/* ── Cards general ── */
+.card { border-radius: var(--ls-radius); border: 1px solid #e8eaf0; }
+.card-header { background: #f8f9fc; border-bottom: 1px solid #e8eaf0; padding: .85rem 1.2rem; border-radius: var(--ls-radius) var(--ls-radius) 0 0 !important; }
+
+/* ── Form controls ── */
+.form-control, .form-select {
+  border-radius: 8px;
+  border-color: #d0d7e8;
+  font-size: .93rem;
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--ls-blue);
+  box-shadow: 0 0 0 3px rgba(67,97,238,.12);
+}
+.input-group-text {
+  background: #f4f6fb;
+  border-color: #d0d7e8;
+  color: #666;
+}
+
+/* ── Alerts ── */
+.alert { border-radius: 10px; border: none; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f0f0f5; }
+::-webkit-scrollbar-thumb { background: #c0c8e0; border-radius: 99px; }
+
+/* ── Responsive ── */
+@media (max-width:576px) {
+  .ls-panel-header { padding: .9rem 1rem; }
+  .stat-num { font-size: 1.5rem; }
+  .stat-icon { font-size: 1.5rem; }
+  .btn-home { padding: .55rem 1.2rem; font-size: .88rem; }
+}

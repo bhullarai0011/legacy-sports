@@ -1,0 +1,101 @@
+/* ======================================
+   LEGACY SPORTS — Main JavaScript
+   ====================================== */
+
+// ── Show / Hide Password Toggle ──
+function togglePw(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const icon = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+
+// ── Auto-dismiss alerts after 4 seconds ──
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    document.querySelectorAll('.alert.alert-dismissible').forEach(el => {
+      const bsAlert = bootstrap.Alert.getOrCreateInstance(el);
+      bsAlert.close();
+    });
+  }, 4000);
+
+  // ── Password Confirmation Validation ──
+  const pw1  = document.getElementById('pw1');
+  const pw2  = document.getElementById('pw2');
+  const form = pw2 ? pw2.closest('form') : null;
+  if (form && pw1 && pw2) {
+    form.addEventListener('submit', e => {
+      if (pw1.value !== pw2.value) {
+        e.preventDefault();
+        pw2.classList.add('is-invalid');
+        pw2.setCustomValidity('Passwords do not match');
+        if (!document.getElementById('pw-mismatch-msg')) {
+          const msg = document.createElement('div');
+          msg.id = 'pw-mismatch-msg';
+          msg.className = 'invalid-feedback';
+          msg.textContent = 'Passwords do not match!';
+          pw2.parentNode.appendChild(msg);
+        }
+      }
+    });
+    pw2.addEventListener('input', () => {
+      pw2.classList.remove('is-invalid');
+      pw2.setCustomValidity('');
+    });
+  }
+
+  // ── Voice Input (Web Speech API) ──
+  const voiceBtn = document.getElementById('voiceInputBtn');
+  if (voiceBtn && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    voiceBtn.addEventListener('click', () => {
+      recognition.start();
+      voiceBtn.innerHTML = '<i class="bi bi-mic-fill text-danger"></i> Listening...';
+      voiceBtn.disabled = true;
+    });
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      const target = document.getElementById('voiceTarget');
+      if (target) target.value = transcript;
+      voiceBtn.innerHTML = '<i class="bi bi-mic-fill"></i> Voice Input';
+      voiceBtn.disabled = false;
+    };
+
+    recognition.onerror = () => {
+      voiceBtn.innerHTML = '<i class="bi bi-mic-fill"></i> Voice Input';
+      voiceBtn.disabled = false;
+    };
+  } else if (voiceBtn) {
+    voiceBtn.style.display = 'none';
+  }
+
+  // ── Animate stat numbers ──
+  document.querySelectorAll('.stat-num').forEach(el => {
+    const text = el.textContent.trim();
+    const num  = parseFloat(text.replace(/[^0-9.]/g, ''));
+    if (isNaN(num) || num === 0 || text.includes(':') || text.length > 6) return;
+    let start = 0;
+    const dur = 900;
+    const step = timestamp => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const prefix = text.startsWith('#') ? '#' : '';
+      el.textContent = prefix + (Number.isInteger(num) ? Math.floor(eased * num) : (eased * num).toFixed(2));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+});

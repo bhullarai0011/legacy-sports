@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+{% block title %} – Coach Panel{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+
+  <div class="ls-panel-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold mb-0"><i class="bi bi-clipboard-data-fill text-success me-2"></i>Coach Dashboard</h2>
+      <p class="text-muted mb-0">Welcome, <strong>{{ coach.name }}</strong> &mdash; {{ coach.sport }}</p>
+    </div>
+    <a href="{{ url_for('coach_export_players') }}" class="btn btn-success btn-sm">
+      <i class="bi bi-file-excel-fill me-1"></i>Export Players
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card bg-primary text-white">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-num">{{ players | length }}</div>
+        <div class="stat-label">Total Players</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card bg-success text-white">
+        <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="stat-num">{{ players | selectattr('status','eq','approved') | list | length }}</div>
+        <div class="stat-label">Approved</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card bg-warning text-dark">
+        <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-num">{{ players | selectattr('status','eq','pending') | list | length }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card bg-info text-dark">
+        <div class="stat-icon"><i class="bi bi-calendar-check-fill"></i></div>
+        <div class="stat-num">{{ att_records | length }}</div>
+        <div class="stat-label">Attendance Records</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-3 fw-semibold">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#myPlayers"><i class="bi bi-people me-1"></i>My Players</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#attendanceTab"><i class="bi bi-calendar-check me-1"></i>Attendance</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#notifCoach"><i class="bi bi-bell me-1"></i>Notifications</button></li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- PLAYERS -->
+    <div class="tab-pane fade show active" id="myPlayers">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="ls-thead">
+                <tr>
+                  <th>#</th><th>Adm No</th><th>Name</th><th>Age</th><th>Class</th><th>Phone</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in players %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>{{ p.admission_number }}</td>
+                  <td class="fw-semibold">{{ p.name }}</td>
+                  <td>{{ p.age }}</td>
+                  <td>{{ p.class_name }}</td>
+                  <td>{{ p.phone }}</td>
+                  <td>
+                    {% if p.status == 'approved' %}<span class="badge bg-success">Approved</span>
+                    {% elif p.status == 'rejected' %}<span class="badge bg-danger">Rejected</span>
+                    {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+                  </td>
+                  <td class="d-flex gap-1 flex-wrap">
+                    {% if p.status == 'pending' %}
+                    <a href="{{ url_for('approve_player', player_id=p.id) }}" class="btn btn-success btn-xs">Approve</a>
+                    <a href="{{ url_for('reject_player', player_id=p.id) }}" class="btn btn-warning btn-xs text-dark">Reject</a>
+                    {% endif %}
+                    {% if p.status == 'approved' %}
+                    <a href="{{ url_for('enter_performance', player_id=p.id) }}" class="btn btn-primary btn-xs">
+                      <i class="bi bi-pencil-fill me-1"></i>Enter Stats
+                    </a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No players in your sport yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Send notification section -->
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header fw-bold"><i class="bi bi-send-fill me-2 text-primary"></i>Send Notification to Player</div>
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('notify_player') }}" class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Select Player</label>
+              <select name="player_id" class="form-select" required>
+                <option value="">-- Select Player --</option>
+                {% for p in players if p.status == 'approved' %}
+                <option value="{{ p.id }}">{{ p.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Message</label>
+              <input type="text" name="message" class="form-control" placeholder="Type your message..." required/>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button class="btn btn-primary w-100"><i class="bi bi-send me-1"></i>Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE TAB -->
+    <div class="tab-pane fade" id="attendanceTab">
+      <!-- Mark Attendance Form -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header fw-bold"><i class="bi bi-calendar-plus-fill me-2 text-success"></i>Mark Attendance</div>
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('mark_attendance') }}">
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Date</label>
+                <input type="date" name="att_date" class="form-control" value="{{ today.strftime('%Y-%m-%d') }}" required/>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Session Type</label>
+                <select name="session_type" class="form-select">
+                  <option>Training</option>
+                  <option>Match</option>
+                  <option>Practice</option>
+                  <option>Fitness</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Your Attendance</label>
+                <select name="coach_status" class="form-select">
+                  <option value="present">Present</option>
+                  <option value="absent">Absent</option>
+                </select>
+              </div>
+            </div>
+
+            {% set approved_players = players | selectattr('status','eq','approved') | list %}
+            {% if approved_players %}
+            <div class="table-responsive mb-3">
+              <table class="table align-middle mb-0 border rounded">
+                <thead class="ls-thead">
+                  <tr><th>#</th><th>Player Name</th><th>Adm No</th><th>Status</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  {% for p in approved_players %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td class="fw-semibold">{{ p.name }}</td>
+                    <td>{{ p.admission_number }}</td>
+                    <td>
+                      <select name="status_{{ p.id }}" class="form-select form-select-sm" style="width:110px;">
+                        <option value="present">Present</option>
+                        <option value="absent">Absent</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input type="text" name="notes_{{ p.id }}" class="form-control form-control-sm" placeholder="Optional notes"/>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <button class="btn btn-success fw-bold px-4">
+              <i class="bi bi-check2-all me-2"></i>Save Attendance
+            </button>
+            {% else %}
+            <div class="alert alert-info mb-0">No approved players to mark attendance for.</div>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+
+      <!-- Attendance History -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-clock-history me-2 text-primary"></i>Attendance History</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="ls-thead">
+                <tr><th>Date</th><th>Player</th><th>Status</th><th>Session</th><th>Notes</th></tr>
+              </thead>
+              <tbody>
+                {% for r in att_records %}
+                {% set p = players | selectattr('id','eq', r.person_id) | first %}
+                <tr>
+                  <td>{{ r.att_date.strftime('%d %b %Y') if r.att_date else '—' }}</td>
+                  <td class="fw-semibold">{{ p.name if p else 'Unknown' }}</td>
+                  <td>
+                    {% if r.status == 'present' %}
+                    <span class="badge bg-success">Present</span>
+                    {% else %}
+                    <span class="badge bg-danger">Absent</span>
+                    {% endif %}
+                  </td>
+                  <td><span class="badge bg-secondary">{{ r.session_type }}</span></td>
+                  <td class="text-muted small">{{ r.notes or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No attendance records yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="tab-pane fade" id="notifCoach">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header fw-bold"><i class="bi bi-bell-fill me-2 text-warning"></i>Messages from Admin</div>
+        <div class="card-body p-0" style="max-height:400px;overflow-y:auto;">
+          {% for n in notifications %}
+          <div class="notif-item p-3 border-bottom {% if not n.is_read %}notif-unread{% endif %}">
+            <div class="d-flex justify-content-between">
+              <span class="fw-semibold"><i class="bi bi-shield-fill text-warning me-1"></i>{{ n.sender_name }}</span>
+              <small class="text-muted">{{ n.created_at.strftime('%d %b %Y %H:%M') }}</small>
+            </div>
+            <p class="mb-0 mt-1">{{ n.message }}</p>
+          </div>
+          {% else %}
+          <div class="text-center text-muted py-5">No notifications from admin.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
